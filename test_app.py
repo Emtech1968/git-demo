@@ -66,3 +66,25 @@ class TestGetSingleTodo:
     def test_returns_404_for_missing_id(self, client):
         res = client.get("/todos/999")
         assert res.status_code == 404
+
+
+class TestSearchTodos:
+    def test_returns_200_with_match(self, client):
+        res = client.get("/todos/search?q=groceries")
+        assert res.status_code == 200
+
+    def test_returns_matching_todos_case_insensitive(self, client):
+        res = client.get("/todos/search?q=BOOK")
+        data = res.get_json()
+        assert len(data) == 1
+        assert data[0]["title"] == "Read AI book"
+
+    def test_returns_empty_list_for_no_match(self, client):
+        res = client.get("/todos/search?q=nonexistent")
+        assert res.status_code == 200
+        assert res.get_json() == []
+
+    def test_returns_400_for_missing_q(self, client):
+        res = client.get("/todos/search")
+        assert res.status_code == 400
+        assert res.get_json() == {"error": "q parameter is required"}
